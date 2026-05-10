@@ -1,0 +1,12 @@
+.git
+.pytest_cache/
+.coverage
+htmlcov/
+__pycache__/
+*.pyc
+.venv/
+venv/
+data/
+docs/
+tests/
+vscode-extension/

@@ -1,0 +1,41 @@
+{
+  "name": "lab12-ai-explain-selection",
+  "displayName": "Lab12 AI Explain Selection",
+  "description": "Explains selected code for the freelance platform lab.",
+  "version": "0.1.0",
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": ["Other"],
+  "activationEvents": ["onCommand:lab12.explainSelection"],
+  "main": "./src/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "lab12.explainSelection",
+        "title": "Lab12: Explain Selected Code"
+      }
+    ],
+    "keybindings": [
+      {
+        "command": "lab12.explainSelection",
+        "key": "ctrl+alt+e",
+        "mac": "cmd+alt+e",
+        "when": "editorTextFocus"
+      }
+    ],
+    "configuration": {
+      "title": "Lab12 AI Explain Selection",
+      "properties": {
+        "lab12Explain.customPrompt": {
+          "type": "string",
+          "default": "Explain this code in simple terms and mention possible risks:",
+          "description": "Prompt prefix used for selected code."
+        }
+      }
+    }
+  },
+  "devDependencies": {
+    "@types/vscode": "^1.90.0"
+  }
+}

@@ -1,0 +1,14 @@
+services:
+  api:
+    build: .
+    image: lab12-freelance-platform
+    environment:
+      FREELANCE_DB_PATH: /app/data/freelance.db
+      FREELANCE_SECRET_KEY: lab12-compose-secret
+    ports:
+      - "8000:8000"
+    volumes:
+      - freelance-data:/app/data
+
+volumes:
+  freelance-data:
