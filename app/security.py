@@ -40,8 +40,9 @@ def verify_password(password: str, stored_hash: str) -> bool:
 
 
 def create_token(user_id: int, role: str) -> str:
+    now = int(time.time())
     header = {"alg": "HS256", "typ": "JWT"}
-    payload = {"sub": str(user_id), "role": role, "exp": int(time.time()) + TOKEN_TTL_SECONDS}
+    payload = {"sub": str(user_id), "role": role, "iat": now, "exp": now + TOKEN_TTL_SECONDS}
     signing_input = ".".join(
         [
             _b64url_encode(json.dumps(header, separators=(",", ":")).encode()),
@@ -65,6 +66,8 @@ def decode_token(token: str) -> dict[str, Any]:
         raise ValueError("invalid token signature")
 
     payload = json.loads(_b64url_decode(payload_b64))
+    if payload.get("role") not in {"client", "freelancer", "admin"}:
+        raise ValueError("invalid token role")
     if int(payload.get("exp", 0)) < int(time.time()):
         raise ValueError("token expired")
     return payload
