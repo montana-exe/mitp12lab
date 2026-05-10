@@ -1,38 +1,40 @@
-# Задание 7. Unit-тесты с высоким покрытием
+# Task 7. Unit Tests And Coverage
 
-## Команда запуска
+## Command
 
 ```powershell
 python -m pytest -q
 ```
 
-`pytest.ini` включает:
+`pytest.ini` enforces:
 
 ```ini
 addopts = --cov=app --cov-report=term-missing --cov-fail-under=90
 ```
 
-## Последний результат
+## Latest Verified Result
 
-- Тестов: `7 passed`
-- Общее покрытие: `93.14%`
-- Минимальный порог: `90%`
+- Tests: `10 passed`
+- Total coverage: `94.31%`
+- Required minimum: `90%`
+- Environment: local `.venv`, Python 3.10.6, Windows
 
-## Что покрыто
+## Covered Areas
 
-- регистрация, повторная регистрация, логин, неверный пароль;
-- доступ к защищённым endpoint без токена;
-- role-based access для admin endpoint;
-- CRUD проектов;
-- запрет создания проекта фрилансером;
-- создание предложения, защита от дубликатов;
-- создание контракта, escrow, завершение контракта;
-- review после завершения контракта и защита от повторного review;
-- marketplace report для администратора.
+- Registration, duplicate registration, login and invalid password.
+- Invalid email validation and tampered token rejection.
+- Protected endpoint access without token.
+- Admin-only user listing.
+- Project CRUD and filters.
+- Freelancer denial for project creation.
+- Proposal creation and duplicate proposal rejection.
+- Contract, escrow, completion, review and marketplace report flow.
+- Non-owner client denial for contract creation.
+- Admin override for creating a contract on any project.
 
-## Промптовая стратегия для тестов
+## Testing Strategy
 
-1. Сначала запросить happy path для каждой ключевой сущности.
-2. Затем явно запросить негативные сценарии: `401`, `403`, `404`, `409`, невалидные данные.
-3. Отдельно проверить бизнес-инварианты: один proposal от фрилансера на проект, только владелец проекта создаёт контракт, review только после завершения.
-4. Запустить coverage и дозакрыть пропущенные ветки только полезными тестами.
+1. Cover the happy path for each business entity.
+2. Add explicit negative cases for `401`, `403`, `404`, `409` and validation errors.
+3. Keep assertions outside broad exception handlers so failing behavior cannot be hidden.
+4. Use coverage only as a safety net; business invariants are tested directly.
