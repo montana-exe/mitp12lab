@@ -1,17 +1,16 @@
 # Lab12 AI Explain Selection
 
-Минимальное расширение VS Code для задания 5 повышенной сложности.
+Small VS Code extension for task 5 of the advanced lab.
 
-## Возможности
+## Features
 
-- команда `Lab12: Explain Selected Code`;
-- горячая клавиша `Ctrl+Alt+E`;
-- берёт выделенный фрагмент кода;
-- формирует prompt для AI-объяснения;
-- открывает prompt в отдельной Markdown-панели;
-- поддерживает настройку `lab12Explain.customPrompt`.
+- Registers command `Lab12: Explain Selected Code`.
+- Reads the current editor selection.
+- Builds a markdown prompt preview with the source file name and selected code block.
+- Opens the generated document and then opens Markdown preview to the side.
+- Supports custom prompt text through `lab12Explain.customPrompt`.
 
-## Установка для проверки
+## Local Check
 
 ```powershell
 cd vscode-extension
@@ -19,4 +18,4 @@ npm install
 code --extensionDevelopmentPath .
 ```
 
-Расширение не вызывает внешний API напрямую, чтобы не хранить ключи внутри IDE-плагина. Это безопаснее для учебного проекта: пользователь сам отправляет сформированный prompt в выбранный AI-инструмент.
+The extension does not call external APIs directly. This avoids storing AI keys inside a classroom IDE extension; the generated prompt can be pasted into Codex, Copilot Chat, Claude, Gemini or a local Ollama chat.

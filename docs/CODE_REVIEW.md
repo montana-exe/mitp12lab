@@ -1,17 +1,18 @@
-# Задание 2. Code Review AI-сгенерированного кода
+# Task 2. AI Code Review Notes
 
-Формат: что сгенерировал ИИ -> в чём проблема -> как исправлено.
+Format: generated issue -> risk -> production-style fix.
 
-| # | Что сгенерировал ИИ | Проблема | Исправление |
+| # | Issue found during review | Risk | Fix |
 | ---: | --- | --- | --- |
-| 1 | Хранение паролей plain text в таблице `users` | Критическая уязвимость: компрометация БД раскрывает все пароли | Добавлено PBKDF2-SHA256 хеширование с солью в `app/security.py` |
-| 2 | Простая строка `user_id:role` вместо токена | Токен легко подделать | Реализован HMAC-подписанный JWT-подобный токен с `exp`, `sub`, `role` |
-| 3 | Любой пользователь мог создавать проекты | Нарушение бизнес-правил платформы фриланса | Добавлены роли `client`, `freelancer`, `admin` и dependency `require_roles` |
-| 4 | Контракт создавался без проверки владельца проекта | Клиент мог принять чужое предложение и создать чужой контракт | Добавлена проверка `ensure_project_owner` |
-| 5 | Предложения можно было создавать повторно | Спам и конфликт данных по одному проекту | Добавлен `UNIQUE(project_id, freelancer_id)` и обработка `409 Conflict` |
-| 6 | Эскроу-платёж не был связан с жизненным циклом контракта | Деньги могли остаться в `held` после завершения | При завершении контракта все `held` платежи переводятся в `released` |
-| 7 | Аналитический отчёт строился без контроля доступа | Бизнес-метрики были доступны всем | `/reports/marketplace` закрыт ролью `admin` |
+| 1 | Passwords could be stored as plain text in an early draft | Database leak exposes all credentials | Added PBKDF2-SHA256 hashing with per-password salt |
+| 2 | Access token could be a simple `user_id:role` string | Easy privilege escalation | Added HMAC-signed JWT-like token with `sub`, `role`, `iat`, `exp` |
+| 3 | Project update used dynamic SQL from request keys | Potential SQL injection if schema changes or model validation is bypassed | Added `ALLOWED_UPDATE_FIELDS` whitelist and kept values parameterized |
+| 4 | Contract creation did not have a dedicated non-owner denial test | A client could accidentally accept another client's proposal | Added `test_non_owner_client_cannot_create_contract` |
+| 5 | Admin contract behavior was ambiguous in test naming | Reviewer could read the test as missing owner validation | Renamed to `test_admin_can_create_contract_for_any_project` |
+| 6 | Docker Compose used a hardcoded secret | Secret handling looked non-production | Switched to `${FREELANCE_SECRET_KEY:-lab12-compose-secret}` and added `.env.example` |
+| 7 | API container had no runtime healthcheck | Compose could mark a broken API as running | Added `/health` endpoint and Docker Compose healthcheck |
+| 8 | VS Code extension opened raw markdown only | Did not fully satisfy "prompt preview" expectation | Added `markdown.showPreviewToSide` after generating the document |
 
-## Итог
+## Result
 
-После review исправлены уязвимости авторизации, хранения паролей, бизнес-логики контрактов и целостности данных. Исправления покрыты тестами в `tests/test_auth.py` и `tests/test_marketplace.py`.
+The reviewed code now has stricter data boundaries, safer auth, explicit ownership tests, runtime healthchecks and reviewer-friendly documentation.

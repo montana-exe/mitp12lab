@@ -16,11 +16,29 @@ function activate(context) {
 
     const config = vscode.workspace.getConfiguration("lab12Explain");
     const prompt = config.get("customPrompt");
+    const sourceName = editor.document.fileName;
     const doc = await vscode.workspace.openTextDocument({
-      content: `${prompt}\n\n\`\`\`\n${selected}\n\`\`\`\n\nManual AI request target: paste this prompt into Codex, Copilot Chat, Claude, Gemini, or a local Ollama chat.`,
+      content: [
+        "# AI Prompt Preview",
+        "",
+        `Source: \`${sourceName}\``,
+        "",
+        "## Prompt",
+        "",
+        prompt,
+        "",
+        "## Selected code",
+        "",
+        "```",
+        selected,
+        "```",
+        "",
+        "Manual AI request target: paste this prompt into Codex, Copilot Chat, Claude, Gemini, or a local Ollama chat.",
+      ].join("\n"),
       language: "markdown",
     });
     await vscode.window.showTextDocument(doc, vscode.ViewColumn.Beside);
+    await vscode.commands.executeCommand("markdown.showPreviewToSide", doc.uri);
   });
 
   context.subscriptions.push(disposable);

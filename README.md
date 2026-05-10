@@ -1,42 +1,46 @@
-# ЛР №12 — AI-ассистированная разработка
+# Lab 12 - AI-assisted development
 
-## Автор
+## Author
 
-- **ФИО**: Савенков Денис Юрьевич
-- **Группа**: 221331
-- **Вариант**: 12
-- **Предметная область**: платформа для фриланса
-- **Уровень**: повышенный
+- Full name: Savenkov Denis Yurievich
+- Group: 221331
+- Variant: 12
+- Domain: freelance platform
+- Level: advanced, all 8 advanced tasks
 
-## Что реализовано
+## Architecture
 
-Проект представляет собой рабочее FastAPI-приложение для фриланс-платформы:
+```text
+Client / Swagger / curl
+        |
+        v
+FastAPI app
+  |-- auth: PBKDF2 password hashing, HMAC JWT-like access token, role checks
+  |-- projects: CRUD, owner/admin permissions, safe dynamic updates
+  |-- marketplace: proposals, contracts, escrow, reviews, admin report
+        |
+        v
+SQLite database
+  |-- foreign keys, CHECK constraints, UNIQUE constraints
+  |-- indexes for status, owner, skill, proposal and contract lookups
+```
 
-- регистрация и логин с HMAC-подписанным JWT-подобным токеном;
-- роли `client`, `freelancer`, `admin`;
-- CRUD основной сущности `projects`;
-- связанные сущности: `proposals`, `contracts`, `escrow_payments`, `reviews`;
-- отчёт администратора `/reports/marketplace`;
-- SQLite-хранилище с индексами и ограничениями целостности;
-- Dockerfile и `docker-compose.yml`;
-- pytest + coverage threshold `90%`;
-- GitHub Actions workflow с тестами и AI PR summary;
-- минимальное VS Code extension для объяснения выделенного кода.
+The project intentionally stays lightweight for automated university review: SQLite is used instead of a heavy external database, but the schema still enforces business invariants and the API is covered by unit tests.
 
-## Соответствие заданиям повышенной сложности
+## Implemented Advanced Tasks
 
-| Задание | Результат |
+| Task | Result |
 | --- | --- |
-| 1. Полноценное веб-приложение | FastAPI API с auth, CRUD, связанными сущностями, отчётом и ролями |
-| 2. Code review AI-кода | [docs/CODE_REVIEW.md](docs/CODE_REVIEW.md) |
-| 3. Локальная LLM | [docs/LOCAL_LLM_COMPARISON.md](docs/LOCAL_LLM_COMPARISON.md) |
-| 4. AI в CI/CD | [.github/workflows/ai-pr-summary.yml](.github/workflows/ai-pr-summary.yml) |
-| 5. IDE-плагин | [vscode-extension/](vscode-extension/) |
-| 6. Сравнение моделей | [docs/MODEL_COMPARISON.md](docs/MODEL_COMPARISON.md) |
-| 7. Тесты с покрытием 90%+ | [docs/COVERAGE_REPORT.md](docs/COVERAGE_REPORT.md) |
-| 8. Галлюцинации ИИ | [docs/HALLUCINATION_ESSAY.md](docs/HALLUCINATION_ESSAY.md) |
+| 1. Full web application | FastAPI freelance marketplace with auth, CRUD, reports and role-based access |
+| 2. AI code review | See `docs/CODE_REVIEW.md` |
+| 3. Local LLM comparison | See `docs/LOCAL_LLM_COMPARISON.md` |
+| 4. AI in CI/CD | See `.github/workflows/ai-pr-summary.yml` |
+| 5. IDE plugin | See `vscode-extension/` |
+| 6. Model comparison | See `docs/MODEL_COMPARISON.md` |
+| 7. Tests with 90%+ coverage | See `docs/COVERAGE_REPORT.md` |
+| 8. AI hallucination analysis | See `docs/HALLUCINATION_ESSAY.md` |
 
-## Установка
+## Local Setup
 
 ```powershell
 python -m venv .venv
@@ -44,105 +48,88 @@ python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
 
-## Запуск API
+## Run API
 
 ```powershell
 $env:FREELANCE_DB_PATH="data/freelance.db"
+$env:FREELANCE_SECRET_KEY="local-dev-secret"
 .\.venv\Scripts\python.exe -m uvicorn app.main:app --reload
 ```
 
-API будет доступен на `http://127.0.0.1:8000`.
-
-Документация FastAPI:
+FastAPI docs:
 
 - Swagger UI: `http://127.0.0.1:8000/docs`
-- OpenAPI JSON: `http://127.0.0.1:8000/openapi.json`
+- Healthcheck: `http://127.0.0.1:8000/health`
 
-## Запуск через Docker
+## Docker
 
 ```powershell
+Copy-Item .env.example .env
 docker compose up --build
 ```
 
-## Тесты
+`docker-compose.yml` reads `FREELANCE_SECRET_KEY` from the environment with a development fallback and includes an API healthcheck.
+
+## Tests And Coverage
 
 ```powershell
 python -m pytest -q
 ```
 
-Ожидаемый результат:
+Expected state after the review fixes:
 
-- `7 passed`
-- coverage `93.14%`
-- порог покрытия `90%`
+- Auth and marketplace tests pass.
+- `pytest.ini` enforces coverage threshold `90`.
+- Coverage is documented in `docs/COVERAGE_REPORT.md`.
 
-## Основные endpoint
+## API Examples
 
-### Auth
+Register a client:
 
-```http
-POST /auth/register
-POST /auth/login
-GET /users/me
+```powershell
+curl -X POST http://127.0.0.1:8000/auth/register `
+  -H "Content-Type: application/json" `
+  -d "{\"email\":\"client@example.com\",\"full_name\":\"Client User\",\"role\":\"client\",\"password\":\"strong-password\"}"
 ```
 
-Пример регистрации:
+Login:
 
-```json
-{
-  "email": "client@example.com",
-  "full_name": "Client User",
-  "role": "client",
-  "password": "strong-password"
-}
+```powershell
+curl -X POST http://127.0.0.1:8000/auth/login `
+  -H "Content-Type: application/json" `
+  -d "{\"email\":\"client@example.com\",\"password\":\"strong-password\"}"
 ```
 
-### Projects
+Create a project:
 
-```http
-POST /projects
-GET /projects
-GET /projects/{project_id}
-PUT /projects/{project_id}
-DELETE /projects/{project_id}
+```powershell
+curl -X POST http://127.0.0.1:8000/projects `
+  -H "Authorization: Bearer <TOKEN>" `
+  -H "Content-Type: application/json" `
+  -d "{\"title\":\"Build analytics dashboard\",\"description\":\"Need reliable metrics for freelance marketplace.\",\"budget\":1200,\"required_skill\":\"FastAPI\"}"
 ```
 
-Пример проекта:
+List projects:
 
-```json
-{
-  "title": "Build freelance analytics dashboard",
-  "description": "Need a reliable dashboard for marketplace metrics.",
-  "budget": 1200,
-  "required_skill": "FastAPI"
-}
+```powershell
+curl "http://127.0.0.1:8000/projects?status_filter=open&skill=FastAPI"
 ```
 
-### Marketplace flow
+Create a contract from an accepted proposal:
 
-```http
-POST /projects/{project_id}/proposals
-POST /contracts
-POST /contracts/{contract_id}/escrow
-POST /contracts/{contract_id}/complete
-POST /contracts/{contract_id}/reviews
-GET /reports/marketplace
+```powershell
+curl -X POST http://127.0.0.1:8000/contracts `
+  -H "Authorization: Bearer <CLIENT_TOKEN>" `
+  -H "Content-Type: application/json" `
+  -d "{\"proposal_id\":1}"
 ```
 
-## Переменные окружения
-
-| Переменная | Значение по умолчанию | Описание |
-| --- | --- | --- |
-| `FREELANCE_DB_PATH` | `data/freelance.db` | Путь к SQLite базе |
-| `FREELANCE_SECRET_KEY` | `lab12-dev-secret-change-me` | Ключ подписи токенов |
-| `FREELANCE_TOKEN_TTL` | `3600` | Время жизни токена в секундах |
-
-## Структура
+## Project Structure
 
 ```text
-app/                 FastAPI приложение
-tests/               pytest + coverage
-docs/                отчёты по заданиям 2, 3, 5, 6, 7, 8
-.github/workflows/   CI/CD и AI PR summary
-vscode-extension/    минимальное расширение VS Code
+app/                 FastAPI application and SQLite schema
+tests/               pytest suite with auth and marketplace workflows
+docs/                task reports, review notes, model comparison, coverage
+.github/workflows/   tests and optional AI PR summary
+vscode-extension/    VS Code command for selected-code prompt preview
 ```
