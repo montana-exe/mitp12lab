@@ -10,8 +10,8 @@ def main() -> None:
     diff_path, output_path = sys.argv[1], sys.argv[2]
     diff = open(diff_path, encoding="utf-8", errors="replace").read()[:12000]
     prompt = (
-        "Ты ревьюер FastAPI проекта фриланс-платформы. "
-        "Кратко опиши изменения, риски и что проверить вручную.\n\n"
+        "You are reviewing a FastAPI freelance platform pull request. "
+        "Briefly summarize behavior changes, production risks, and manual checks.\n\n"
         f"DIFF:\n{diff}"
     )
     payload = {

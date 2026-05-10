@@ -3,6 +3,11 @@ name: AI PR Summary
 on:
   pull_request:
     types: [opened, synchronize, reopened]
+  workflow_dispatch:
+
+concurrency:
+  group: ai-pr-summary-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
@@ -24,7 +29,6 @@ jobs:
   ai-summary:
     runs-on: ubuntu-latest
     needs: tests
-    if: ${{ secrets.OPENAI_API_KEY != '' }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -32,10 +36,22 @@ jobs:
       - name: Build diff
         run: git diff origin/${{ github.base_ref }}...HEAD > pr.diff
       - name: Create AI summary
+        if: ${{ secrets.OPENAI_API_KEY != '' }}
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
         run: |
           python .github/workflows/pr_summary.py pr.diff summary.md
+      - name: Create deterministic fallback summary
+        if: ${{ secrets.OPENAI_API_KEY == '' }}
+        run: |
+          {
+            echo "## AI PR Summary"
+            echo
+            echo "OPENAI_API_KEY is not configured, so CI published a deterministic checklist instead."
+            echo
+            echo "- Tests passed before this summary step."
+            echo "- Review database migrations, auth boundaries, and API examples manually."
+          } > summary.md
       - name: Publish PR comment
         uses: actions/github-script@v7
         with:
