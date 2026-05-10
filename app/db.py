@@ -40,7 +40,8 @@ def init_db() -> None:
                 role TEXT NOT NULL CHECK(role IN ('client', 'freelancer', 'admin')),
                 password_hash TEXT NOT NULL,
                 is_active INTEGER NOT NULL DEFAULT 1,
-                created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+                created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
             );
 
             CREATE TABLE IF NOT EXISTS projects (
@@ -52,7 +53,8 @@ def init_db() -> None:
                 required_skill TEXT NOT NULL,
                 status TEXT NOT NULL DEFAULT 'open'
                     CHECK(status IN ('open', 'in_progress', 'completed', 'cancelled')),
-                created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+                created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
             );
 
             CREATE TABLE IF NOT EXISTS proposals (
@@ -102,7 +104,12 @@ def init_db() -> None:
 
             CREATE INDEX IF NOT EXISTS idx_projects_status ON projects(status);
             CREATE INDEX IF NOT EXISTS idx_projects_skill ON projects(required_skill);
+            CREATE INDEX IF NOT EXISTS idx_projects_owner ON projects(owner_id);
+            CREATE INDEX IF NOT EXISTS idx_users_role ON users(role);
             CREATE INDEX IF NOT EXISTS idx_proposals_project ON proposals(project_id);
+            CREATE INDEX IF NOT EXISTS idx_proposals_status ON proposals(status);
+            CREATE INDEX IF NOT EXISTS idx_contracts_client ON contracts(client_id);
             CREATE INDEX IF NOT EXISTS idx_contracts_freelancer ON contracts(freelancer_id);
+            CREATE INDEX IF NOT EXISTS idx_reviews_reviewee ON reviews(reviewee_id);
             """
         )
