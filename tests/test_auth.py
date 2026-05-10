@@ -1,5 +1,7 @@
 from fastapi.testclient import TestClient
 
+from app.security import create_token
+
 
 def test_register_login_and_me(client: TestClient) -> None:
     created = client.post(
@@ -39,6 +41,29 @@ def test_register_login_and_me(client: TestClient) -> None:
 
 def test_protected_endpoint_requires_token(client: TestClient) -> None:
     response = client.get("/users/me")
+
+    assert response.status_code == 401
+
+
+def test_invalid_email_is_rejected(client: TestClient) -> None:
+    response = client.post(
+        "/auth/register",
+        json={
+            "email": "not-an-email",
+            "full_name": "Invalid User",
+            "role": "client",
+            "password": "strong-password",
+        },
+    )
+
+    assert response.status_code == 422
+
+
+def test_tampered_token_is_rejected(client: TestClient) -> None:
+    token = create_token(1, "client")
+    tampered = token[:-1] + ("a" if token[-1] != "a" else "b")
+
+    response = client.get("/users/me", headers={"Authorization": f"Bearer {tampered}"})
 
     assert response.status_code == 401
 

@@ -1,5 +1,7 @@
 from fastapi.testclient import TestClient
 
+from conftest import register_and_login
+
 
 def create_project(client: TestClient, headers: dict[str, str]) -> int:
     response = client.post(
@@ -132,7 +134,19 @@ def test_contract_escrow_review_and_report(client: TestClient, auth_headers: dic
     assert body["top_skills"][0]["required_skill"] == "FastAPI"
 
 
-def test_contract_requires_project_owner(client: TestClient, auth_headers: dict[str, dict[str, str]]) -> None:
+def test_non_owner_client_cannot_create_contract(client: TestClient, auth_headers: dict[str, dict[str, str]]) -> None:
+    project_id = create_project(client, auth_headers["client"])
+    proposal_id = create_proposal(client, project_id, auth_headers["freelancer"])
+    other_client_headers = {
+        "Authorization": f"Bearer {register_and_login(client, 'other-client@example.com', 'client')}"
+    }
+
+    response = client.post("/contracts", headers=other_client_headers, json={"proposal_id": proposal_id})
+
+    assert response.status_code == 403
+
+
+def test_admin_can_create_contract_for_any_project(client: TestClient, auth_headers: dict[str, dict[str, str]]) -> None:
     project_id = create_project(client, auth_headers["client"])
     proposal_id = create_proposal(client, project_id, auth_headers["freelancer"])
 
