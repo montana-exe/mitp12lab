@@ -1,0 +1,17 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.coverage
+htmlcov/
+.venv/
+venv/
+dist/
+build/
+*.egg-info/
+*.db
+*.sqlite
+*.log
+.env
+.vscode-test/
+node_modules/
+coverage/
