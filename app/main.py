@@ -31,6 +31,7 @@ app = FastAPI(title="Lab12 Freelance Platform", version="1.0.0", lifespan=lifesp
 
 
 ConnectionDep = Annotated[sqlite3.Connection, Depends(db.get_connection)]
+ALLOWED_UPDATE_FIELDS = {"title", "description", "budget", "required_skill", "status"}
 
 
 def row_to_dict(row: Optional[sqlite3.Row]) -> Optional[dict[str, Any]]:
@@ -152,10 +153,17 @@ def get_project(project_id: int, conn: ConnectionDep) -> dict[str, Any]:
 def update_project(project_id: int, payload: ProjectUpdate, user: ClientUser, conn: ConnectionDep) -> dict[str, Any]:
     project = fetch_one_or_404(conn, "SELECT * FROM projects WHERE id = ?", (project_id,), "project")
     ensure_project_owner(project, user)
-    data = payload.model_dump(exclude_unset=True)
+    data = {
+        key: value
+        for key, value in payload.model_dump(exclude_unset=True).items()
+        if key in ALLOWED_UPDATE_FIELDS
+    }
     if data:
         assignments = ", ".join(f"{key} = ?" for key in data)
-        conn.execute(f"UPDATE projects SET {assignments} WHERE id = ?", (*data.values(), project_id))
+        conn.execute(
+            f"UPDATE projects SET {assignments}, updated_at = CURRENT_TIMESTAMP WHERE id = ?",
+            (*data.values(), project_id),
+        )
     return fetch_one_or_404(conn, "SELECT * FROM projects WHERE id = ?", (project_id,), "project")
 
 
