@@ -200,16 +200,17 @@ def create_contract(payload: ContractCreate, user: ClientUser, conn: ConnectionD
     if proposal["status"] != "pending":
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="proposal already processed")
 
-    cursor = conn.execute(
-        """
-        INSERT INTO contracts(project_id, proposal_id, client_id, freelancer_id, agreed_amount)
-        VALUES (?, ?, ?, ?, ?)
-        """,
-        (project["id"], proposal["id"], project["owner_id"], proposal["freelancer_id"], proposal["bid_amount"]),
-    )
-    conn.execute("UPDATE proposals SET status = 'accepted' WHERE id = ?", (proposal["id"],))
-    conn.execute("UPDATE proposals SET status = 'rejected' WHERE project_id = ? AND id != ?", (project["id"], proposal["id"]))
-    conn.execute("UPDATE projects SET status = 'in_progress' WHERE id = ?", (project["id"],))
+    with conn:
+        cursor = conn.execute(
+            """
+            INSERT INTO contracts(project_id, proposal_id, client_id, freelancer_id, agreed_amount)
+            VALUES (?, ?, ?, ?, ?)
+            """,
+            (project["id"], proposal["id"], project["owner_id"], proposal["freelancer_id"], proposal["bid_amount"]),
+        )
+        conn.execute("UPDATE proposals SET status = 'accepted' WHERE id = ?", (proposal["id"],))
+        conn.execute("UPDATE proposals SET status = 'rejected' WHERE project_id = ? AND id != ?", (project["id"], proposal["id"]))
+        conn.execute("UPDATE projects SET status = 'in_progress' WHERE id = ?", (project["id"],))
     return fetch_one_or_404(conn, "SELECT * FROM contracts WHERE id = ?", (cursor.lastrowid,), "contract")
 
 
