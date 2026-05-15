@@ -1,46 +1,48 @@
-# Lab 12 - AI-assisted development
+# Лабораторная работа №12 - FastAPI-платформа для фриланса
 
-## Author
+## Автор
 
-- Full name: Savenkov Denis Yurievich
-- Group: 221331
-- Variant: 12
-- Domain: freelance platform
-- Level: advanced, all 8 advanced tasks
+- ФИО: Савенков Денис Юрьевич
+- Группа: 221331
+- Вариант: 12
+- Предметная область: фриланс-платформа
+- Уровень: повышенная сложность, выполнены 8 заданий
 
-## Architecture
+## Назначение проекта
+
+Проект реализует production-like веб-приложение для фриланс-площадки. В системе есть регистрация пользователей, роли клиента, фрилансера и администратора, проекты, предложения, контракты, escrow-платежи, отзывы и административная отчётность. Для автоматической проверки проект оставлен лёгким: используется SQLite, но схема содержит ограничения целостности, индексы, внешние ключи и проверки бизнес-правил.
+
+## Архитектура
 
 ```text
-Client / Swagger / curl
+Клиент / Swagger / curl
         |
         v
-FastAPI app
-  |-- auth: PBKDF2 password hashing, HMAC JWT-like access token, role checks
-  |-- projects: CRUD, owner/admin permissions, safe dynamic updates
-  |-- marketplace: proposals, contracts, escrow, reviews, admin report
+FastAPI-приложение
+  |-- auth: PBKDF2-хеширование паролей, HMAC access token, проверки ролей
+  |-- projects: CRUD, права владельца и администратора, безопасные UPDATE
+  |-- marketplace: предложения, контракты, escrow, отзывы, отчёты
         |
         v
 SQLite database
-  |-- foreign keys, CHECK constraints, UNIQUE constraints
-  |-- indexes for status, owner, skill, proposal and contract lookups
+  |-- foreign keys, CHECK, UNIQUE
+  |-- индексы по статусам, владельцам, навыкам, предложениям и контрактам
 ```
 
-The project intentionally stays lightweight for automated university review: SQLite is used instead of a heavy external database, but the schema still enforces business invariants and the API is covered by unit tests.
+## Выполненные задания повышенной сложности
 
-## Implemented Advanced Tasks
-
-| Task | Result |
+| Задание | Что реализовано |
 | --- | --- |
-| 1. Full web application | FastAPI freelance marketplace with auth, CRUD, reports and role-based access |
-| 2. AI code review | See `docs/CODE_REVIEW.md` |
-| 3. Local LLM comparison | See `docs/LOCAL_LLM_COMPARISON.md` |
-| 4. AI in CI/CD | See `.github/workflows/ai-pr-summary.yml` |
-| 5. IDE plugin | See `vscode-extension/` |
-| 6. Model comparison | See `docs/MODEL_COMPARISON.md` |
-| 7. Tests with 90%+ coverage | See `docs/COVERAGE_REPORT.md` |
-| 8. AI hallucination analysis | See `docs/HALLUCINATION_ESSAY.md` |
+| Полноценное веб-приложение | FastAPI marketplace с авторизацией, CRUD, отчётами и разграничением прав. |
+| AI code review | Замечания и исправления описаны в `docs/CODE_REVIEW.md`. |
+| Сравнение локальной LLM | Анализ локальной и облачной модели находится в `docs/LOCAL_LLM_COMPARISON.md`. |
+| AI в CI/CD | Workflow `.github/workflows/ai-pr-summary.yml` запускает тесты и готовит PR summary. |
+| IDE-плагин | Расширение VS Code находится в `vscode-extension/` и создаёт preview prompt для выделенного кода. |
+| Сравнение моделей | Отчёт находится в `docs/MODEL_COMPARISON.md`. |
+| Тесты и покрытие | Pytest-набор проверяет auth, marketplace и негативные сценарии; покрытие описано в `docs/COVERAGE_REPORT.md`. |
+| Анализ hallucination | Эссе с конкретными рисками находится в `docs/HALLUCINATION_ESSAY.md`. |
 
-## Local Setup
+## Локальная установка
 
 ```powershell
 python -m venv .venv
@@ -48,7 +50,7 @@ python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
 
-## Run API
+## Запуск API
 
 ```powershell
 $env:FREELANCE_DB_PATH="data/freelance.db"
@@ -56,7 +58,7 @@ $env:FREELANCE_SECRET_KEY="local-dev-secret"
 .\.venv\Scripts\python.exe -m uvicorn app.main:app --reload
 ```
 
-FastAPI docs:
+Полезные адреса:
 
 - Swagger UI: `http://127.0.0.1:8000/docs`
 - Healthcheck: `http://127.0.0.1:8000/health`
@@ -68,23 +70,23 @@ Copy-Item .env.example .env
 docker compose up --build
 ```
 
-`docker-compose.yml` reads `FREELANCE_SECRET_KEY` from the environment with a development fallback and includes an API healthcheck.
+`docker-compose.yml` берёт `FREELANCE_SECRET_KEY` из окружения, имеет безопасный dev-fallback и проверяет работоспособность API через healthcheck.
 
-## Tests And Coverage
+## Тесты и покрытие
 
 ```powershell
 python -m pytest -q
 ```
 
-Expected state after the review fixes:
+Ожидаемое состояние:
 
-- Auth and marketplace tests pass.
-- `pytest.ini` enforces coverage threshold `90`.
-- Coverage is documented in `docs/COVERAGE_REPORT.md`.
+- Тесты авторизации и marketplace проходят.
+- В `pytest.ini` задан минимальный порог покрытия 90%.
+- Отчёт о покрытии задокументирован в `docs/COVERAGE_REPORT.md`.
 
-## API Examples
+## Примеры API
 
-Register a client:
+Регистрация клиента:
 
 ```powershell
 curl -X POST http://127.0.0.1:8000/auth/register `
@@ -92,7 +94,7 @@ curl -X POST http://127.0.0.1:8000/auth/register `
   -d "{\"email\":\"client@example.com\",\"full_name\":\"Client User\",\"role\":\"client\",\"password\":\"strong-password\"}"
 ```
 
-Login:
+Вход:
 
 ```powershell
 curl -X POST http://127.0.0.1:8000/auth/login `
@@ -100,7 +102,7 @@ curl -X POST http://127.0.0.1:8000/auth/login `
   -d "{\"email\":\"client@example.com\",\"password\":\"strong-password\"}"
 ```
 
-Create a project:
+Создание проекта:
 
 ```powershell
 curl -X POST http://127.0.0.1:8000/projects `
@@ -109,13 +111,13 @@ curl -X POST http://127.0.0.1:8000/projects `
   -d "{\"title\":\"Build analytics dashboard\",\"description\":\"Need reliable metrics for freelance marketplace.\",\"budget\":1200,\"required_skill\":\"FastAPI\"}"
 ```
 
-List projects:
+Список проектов:
 
 ```powershell
 curl "http://127.0.0.1:8000/projects?status_filter=open&skill=FastAPI"
 ```
 
-Create a contract from an accepted proposal:
+Создание контракта по принятому предложению:
 
 ```powershell
 curl -X POST http://127.0.0.1:8000/contracts `
@@ -124,12 +126,12 @@ curl -X POST http://127.0.0.1:8000/contracts `
   -d "{\"proposal_id\":1}"
 ```
 
-## Project Structure
+## Структура проекта
 
 ```text
-app/                 FastAPI application and SQLite schema
-tests/               pytest suite with auth and marketplace workflows
-docs/                task reports, review notes, model comparison, coverage
-.github/workflows/   tests and optional AI PR summary
-vscode-extension/    VS Code command for selected-code prompt preview
+app/                 FastAPI-приложение и SQLite-схема
+tests/               pytest-набор для auth и marketplace workflows
+docs/                отчёты по заданиям, review notes, сравнение моделей, покрытие
+.github/workflows/   тесты и опциональный AI PR summary
+vscode-extension/    команда VS Code для preview prompt по выделенному коду
 ```

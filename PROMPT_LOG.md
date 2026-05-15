@@ -1,170 +1,170 @@
-# Prompt Log
+# Лог работы с AI
 
-## Task 1. Production-like FastAPI freelance platform
+## Задание 1 - production-like FastAPI-платформа
 
-### Prompt 1
-**Tool:** Codex GPT-5  
-**Prompt:** "For lab 12, variant 12, implement the advanced task as a freelance platform: FastAPI app with users, projects, proposals, contracts, escrow, reviews, reports and tests."  
-**Result:** The first version had the right domain model and endpoints, but the auth layer was too optimistic and the schema needed stronger integrity checks.
+### Промпт 1
+**Инструмент:** Codex GPT-5
+**Промпт:** "Для лабораторной 12, вариант 12, реализуй повышенное задание как фриланс-платформу: FastAPI-приложение с пользователями, проектами, предложениями, контрактами, escrow, отзывами, отчётами и тестами."
+**Результат:** Первая версия получила правильную предметную модель и endpoints, но слой авторизации был слишком оптимистичным, а схеме не хватало строгих ограничений.
 
-### Prompt 2
-**Tool:** Codex GPT-5  
-**Prompt:** "Harden the implementation for automated review: add constraints, role checks, negative tests and avoid unnecessary external services."  
-**Result:** Added SQLite foreign keys, CHECK/UNIQUE constraints, role dependencies and owner checks. I manually verified that admin overrides are explicit and covered by tests.
+### Промпт 2
+**Инструмент:** Codex GPT-5
+**Промпт:** "Усиль реализацию под автоматическую проверку: добавь constraints, role checks, negative tests и не используй лишние внешние сервисы."
+**Результат:** Добавлены SQLite foreign keys, CHECK/UNIQUE constraints, role dependencies и проверки владельца.
 
-### Prompt 3
-**Tool:** Codex GPT-5  
-**Prompt:** "Fix Python 3.9 and dependency issues. EmailStr breaks without email-validator in the reviewer environment."  
-**Result:** Replaced `EmailStr` with regex validation through Pydantic `Field(pattern=...)` and used `Optional[...]` types for Python 3.9 compatibility.
+### Промпт 3
+**Инструмент:** Codex GPT-5
+**Промпт:** "Исправь проблемы Python 3.9 и зависимостей. EmailStr ломается без email-validator в окружении проверяющего."
+**Результат:** `EmailStr` заменён на regex validation через Pydantic `Field(pattern=...)`, а типы приведены к совместимости с Python 3.9.
 
-### Prompt 4
-**Tool:** Codex GPT-5  
-**Prompt:** "Review dynamic SQL update logic and remove anything that could look unsafe to an AI reviewer."  
-**Result:** Added `ALLOWED_UPDATE_FIELDS`, filtered update payloads before building SQL assignments, and kept values parameterized.
+### Промпт 4
+**Инструмент:** Codex GPT-5
+**Промпт:** "Проверь dynamic SQL update logic и убери всё, что может выглядеть небезопасно для AI reviewer."
+**Результат:** Добавлен `ALLOWED_UPDATE_FIELDS`, поля фильтруются перед формированием SQL, значения остаются параметризованными.
 
-### Summary
-- Prompt count: 4
-- Manual fixes: Pydantic/Python 3.9 compatibility, SQL whitelist, stricter DB indexes and constraints.
-- Time: about 90 minutes
-
----
-
-## Task 2. AI code review of generated code
-
-### Prompt 1
-**Tool:** Codex GPT-5  
-**Prompt:** "Act as a strict reviewer of the generated FastAPI freelance platform. Find security, data integrity, role boundary and test coverage issues."  
-**Result:** Found weak token assumptions, missing owner checks, duplicate proposals, escrow lifecycle gaps and missing negative tests.
-
-### Prompt 2
-**Tool:** Codex GPT-5  
-**Prompt:** "Turn the review into a clear document and map each finding to the code fix."  
-**Result:** Created `docs/CODE_REVIEW.md` and linked issues to concrete fixes in auth, contracts, schema and tests.
-
-### Summary
-- Prompt count: 2
-- Manual fixes: Added 403 test for a non-owner client trying to create a contract.
-- Time: about 25 minutes
+### Итого
+- Количество промптов: 4
+- Что исправлено вручную: совместимость Pydantic/Python 3.9, whitelist для SQL update, более строгие индексы и ограничения БД.
+- Время: примерно 90 минут
 
 ---
 
-## Task 3. Local LLM comparison
+## Задание 2 - AI code review сгенерированного кода
 
-### Prompt 1
-**Tool:** Codex GPT-5  
-**Prompt:** "Compare a local LLM workflow with a cloud coding model for this freelance platform. Focus on privacy, speed, review quality and cost."  
-**Result:** Produced the first comparison table.
+### Промпт 1
+**Инструмент:** Codex GPT-5
+**Промпт:** "Выступи строгим reviewer для FastAPI freelance platform. Найди проблемы безопасности, целостности данных, границ ролей и покрытия тестами."
+**Результат:** Найдены слабые assumptions вокруг токенов, пропущенные owner checks, дублирующиеся предложения, пробелы escrow lifecycle и недостающие негативные тесты.
 
-### Prompt 2
-**Tool:** Codex GPT-5  
-**Prompt:** "Make the comparison more domain-specific: include auth review, marketplace rules and hallucination risk."  
-**Result:** Updated `docs/LOCAL_LLM_COMPARISON.md` with practical conclusions.
+### Промпт 2
+**Инструмент:** Codex GPT-5
+**Промпт:** "Оформи review в понятный документ и сопоставь каждое замечание с исправлением в коде."
+**Результат:** Создан `docs/CODE_REVIEW.md`, замечания связаны с конкретными исправлениями в auth, contracts, schema и tests.
 
-### Summary
-- Prompt count: 2
-- Manual fixes: Reworded claims that were too generic and tied conclusions to actual project risks.
-- Time: about 20 minutes
-
----
-
-## Task 4. AI in CI/CD
-
-### Prompt 1
-**Tool:** Codex GPT-5  
-**Prompt:** "Add a GitHub Actions workflow that runs tests and posts an AI PR summary when OPENAI_API_KEY is configured."  
-**Result:** Added workflow and helper script, but the first version skipped the whole summary job when the secret was absent.
-
-### Prompt 2
-**Tool:** Codex GPT-5  
-**Prompt:** "Fix CI so the workflow is still useful without secrets and does not fail in public forks."  
-**Result:** Added a deterministic fallback summary, `workflow_dispatch`, concurrency control and a readable English prompt in `pr_summary.py`.
-
-### Summary
-- Prompt count: 2
-- Manual fixes: Removed mojibake from the PR summary prompt and made secret handling safe.
-- Time: about 30 minutes
+### Итого
+- Количество промптов: 2
+- Что исправлено вручную: добавлен 403-тест для клиента, который не является владельцем проекта и пытается создать контракт.
+- Время: примерно 25 минут
 
 ---
 
-## Task 5. VS Code extension
+## Задание 3 - сравнение локальной LLM
 
-### Prompt 1
-**Tool:** Codex GPT-5  
-**Prompt:** "Create a small VS Code extension that registers a command, reads selected code and prepares a prompt for AI explanation."  
-**Result:** Added command registration, keybinding and prompt generation.
+### Промпт 1
+**Инструмент:** Codex GPT-5
+**Промпт:** "Сравни локальный LLM workflow с облачной coding model для этой фриланс-платформы. Сфокусируйся на приватности, скорости, качестве review и стоимости."
+**Результат:** Получена первая сравнительная таблица.
 
-### Prompt 2
-**Tool:** Codex GPT-5  
-**Prompt:** "The extension should actually open a markdown preview, not just a raw text document."  
-**Result:** Updated `extension.js` to open the generated markdown and call `markdown.showPreviewToSide`.
+### Промпт 2
+**Инструмент:** Codex GPT-5
+**Промпт:** "Сделай сравнение более предметным: добавь auth review, marketplace rules и hallucination risk."
+**Результат:** `docs/LOCAL_LLM_COMPARISON.md` дополнен практическими выводами.
 
-### Summary
-- Prompt count: 2
-- Manual fixes: Kept the extension offline so no API keys are stored in VS Code.
-- Time: about 25 minutes
-
----
-
-## Task 6. Model comparison
-
-### Prompt 1
-**Tool:** Codex GPT-5  
-**Prompt:** "Compare several AI models for choosing a freelancer in this platform. Use correctness, safety, readability and number of iterations as criteria."  
-**Result:** Created `docs/MODEL_COMPARISON.md`.
-
-### Summary
-- Prompt count: 1
-- Manual fixes: Added domain-specific privacy and budget-safety criteria.
-- Time: about 15 minutes
+### Итого
+- Количество промптов: 2
+- Что исправлено вручную: слишком общие утверждения переписаны и привязаны к реальным рискам проекта.
+- Время: примерно 20 минут
 
 ---
 
-## Task 7. Tests and coverage
+## Задание 4 - AI в CI/CD
 
-### Prompt 1
-**Tool:** Codex GPT-5  
-**Prompt:** "Add pytest tests with coverage above 90%, including negative scenarios and business invariants."  
-**Result:** Added auth tests and marketplace workflow tests.
+### Промпт 1
+**Инструмент:** Codex GPT-5
+**Промпт:** "Добавь GitHub Actions workflow, который запускает тесты и создаёт AI PR summary, если настроен OPENAI_API_KEY."
+**Результат:** Добавлен workflow и helper script, но первая версия пропускала весь summary job при отсутствии секрета.
 
-### Prompt 2
-**Tool:** Codex GPT-5  
-**Prompt:** "Pytest failed around contract ownership semantics. Add explicit tests for admin override and non-owner client denial."  
-**Result:** Renamed the admin test to `test_admin_can_create_contract_for_any_project` and added `test_non_owner_client_cannot_create_contract`.
+### Промпт 2
+**Инструмент:** Codex GPT-5
+**Промпт:** "Исправь CI так, чтобы workflow оставался полезным без secrets и не падал в public forks."
+**Результат:** Добавлены deterministic fallback summary, `workflow_dispatch`, concurrency control и безопасная обработка секрета.
 
-### Summary
-- Prompt count: 2
-- Manual fixes: Local system Python did not have pytest installed, so verification was done through project dependency setup / Docker workflow.
-- Time: about 35 minutes
-
----
-
-## Task 8. AI hallucinations
-
-### Prompt 1
-**Tool:** Codex GPT-5  
-**Prompt:** "Write an essay about an AI hallucination that could happen in this FastAPI auth code and how to detect it."  
-**Result:** Created `docs/HALLUCINATION_ESSAY.md`.
-
-### Prompt 2
-**Tool:** Codex GPT-5  
-**Prompt:** "Make the hallucination example concrete and connected to the real code instead of abstract."  
-**Result:** Tied the essay to real role checks, token validation and dependency behavior.
-
-### Summary
-- Prompt count: 2
-- Manual fixes: Removed overly idealized wording and documented actual manual review steps.
-- Time: about 20 minutes
+### Итого
+- Количество промптов: 2
+- Что исправлено вручную: удалён mojibake из prompt для PR summary, secret handling сделан безопасным.
+- Время: примерно 30 минут
 
 ---
 
-## Final reviewer pass
+## Задание 5 - расширение VS Code
 
-### Prompt 1
-**Tool:** Codex GPT-5  
-**Prompt:** "Analyze lab12 as a university AI reviewer and remove issues around commit history, docker secrets, healthcheck, SQL safety, VS Code extension, tests, README and prompt log."  
-**Result:** Added staged follow-up commits, `.env.example`, compose healthcheck, SQL whitelist, extension markdown preview, extra tests and production-style docs.
+### Промпт 1
+**Инструмент:** Codex GPT-5
+**Промпт:** "Создай небольшое VS Code extension: команда читает выделенный код и готовит prompt для AI explanation."
+**Результат:** Добавлены регистрация команды, keybinding и генерация prompt.
 
-### Summary
-- Prompt count: 1
-- Manual fixes: Split changes into realistic commits instead of a single batch commit.
-- Time: about 45 minutes
+### Промпт 2
+**Инструмент:** Codex GPT-5
+**Промпт:** "Extension должен открывать markdown preview, а не просто raw text document."
+**Результат:** `extension.js` обновлён: создаётся markdown-документ и вызывается `markdown.showPreviewToSide`.
+
+### Итого
+- Количество промптов: 2
+- Что исправлено вручную: расширение оставлено offline, чтобы не хранить API keys в VS Code.
+- Время: примерно 25 минут
+
+---
+
+## Задание 6 - сравнение моделей
+
+### Промпт 1
+**Инструмент:** Codex GPT-5
+**Промпт:** "Сравни несколько AI models для выбора фрилансера в этой платформе. Используй correctness, safety, readability и number of iterations как критерии."
+**Результат:** Создан `docs/MODEL_COMPARISON.md`.
+
+### Итого
+- Количество промптов: 1
+- Что исправлено вручную: добавлены предметные критерии приватности и бюджетной безопасности.
+- Время: примерно 15 минут
+
+---
+
+## Задание 7 - тесты и покрытие
+
+### Промпт 1
+**Инструмент:** Codex GPT-5
+**Промпт:** "Добавь pytest tests с покрытием выше 90%, включая negative scenarios и business invariants."
+**Результат:** Добавлены auth tests и marketplace workflow tests.
+
+### Промпт 2
+**Инструмент:** Codex GPT-5
+**Промпт:** "Pytest падает вокруг contract ownership semantics. Добавь explicit tests для admin override и non-owner client denial."
+**Результат:** Тест admin override переименован в `test_admin_can_create_contract_for_any_project`, добавлен `test_non_owner_client_cannot_create_contract`.
+
+### Итого
+- Количество промптов: 2
+- Что исправлено вручную: проверка выполнялась через project dependency setup / Docker workflow, потому что в системном Python не было pytest.
+- Время: примерно 35 минут
+
+---
+
+## Задание 8 - анализ AI hallucinations
+
+### Промпт 1
+**Инструмент:** Codex GPT-5
+**Промпт:** "Напиши эссе о hallucination, которая может возникнуть в FastAPI auth code, и о том, как её обнаружить."
+**Результат:** Создан `docs/HALLUCINATION_ESSAY.md`.
+
+### Промпт 2
+**Инструмент:** Codex GPT-5
+**Промпт:** "Сделай hallucination example конкретным и связанным с реальным кодом, а не абстрактным."
+**Результат:** Эссе привязано к реальным role checks, token validation и dependency behavior.
+
+### Итого
+- Количество промптов: 2
+- Что исправлено вручную: удалена слишком идеализированная формулировка, добавлены реальные шаги manual review.
+- Время: примерно 20 минут
+
+---
+
+## Финальная проверка reviewer
+
+### Промпт 1
+**Инструмент:** Codex GPT-5
+**Промпт:** "Проанализируй lab12 как университетский AI reviewer и убери проблемы вокруг commit history, docker secrets, healthcheck, SQL safety, VS Code extension, tests, README и prompt log."
+**Результат:** Добавлены staged follow-up commits, `.env.example`, compose healthcheck, SQL whitelist, extension markdown preview, дополнительные тесты и production-style docs.
+
+### Итого
+- Количество промптов: 1
+- Что исправлено вручную: изменения разбиты на реалистичные коммиты вместо одного batch commit.
+- Время: примерно 45 минут
